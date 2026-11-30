@@ -18,10 +18,67 @@ half_add_sub.v	Arithmetic-circuit RTL
 half_add_sub_tb.v	Stimulus and VCD generation
 
 ### Verilog Program
-<img width="1920" height="1080" alt="Screenshot (35)" src="https://github.com/user-attachments/assets/15e84b27-a15a-4c24-8976-a01bd090450a" />
+
+        // gedit half_add_sub.v
+        module half_adder (
+            input  wire A,
+            input  wire B,
+            output wire Sum,
+            output wire Carry
+        );
+            assign Sum   = A ^ B;   // XOR
+            assign Carry = A & B;   // AND
+        endmodule
+         
+        module half_subtractor (
+            input  wire A,
+            input  wire B,
+            output wire Diff,
+            output wire Borrow
+        );
+            assign Diff   = A ^ B;      // XOR
+            assign Borrow = (~A) & B;  // A' . B
+        endmodule
 
 ### Testbench Program
-<img width="1920" height="1080" alt="Screenshot (36)" src="https://github.com/user-attachments/assets/a3c8112a-a6f7-40cb-a014-222a41d167e1" />
+        // gedit tb3.v
+        module tb3;
+            reg A, B;
+            wire Sum, Carry;
+            wire Diff, Borrow;
+         
+            // Instantiate the Half Adder
+            half_adder ha_uut (
+                .A(A),
+                .B(B),
+                .Sum(Sum),
+                .Carry(Carry)
+            );
+         
+            // Instantiate the Half Subtractor
+            half_subtractor hs_uut (
+                .A(A),
+                .B(B),
+                .Diff(Diff),
+                .Borrow(Borrow)
+            );
+         
+            initial begin
+                // ---- VCD dump setup ----
+                $dumpfile("half_add_sub.vcd");   // name of the VCD file to be generated
+                $dumpvars(0, tb3);                // dump all signals in this testbench hierarchy
+         
+                // ---- Apply all 4 input combinations ----
+                $monitor("Time=%0t A=%b B=%b | Sum=%b Carry=%b | Diff=%b Borrow=%b",
+                           $time, A, B, Sum, Carry, Diff, Borrow);
+                A = 0; B = 0; #10;
+                A = 0; B = 1; #10;
+                A = 1; B = 0; #10;
+                A = 1; B = 1; #10;
+         
+                #10 $finish;
+            end
+        endmodule
 
 
 ### Truth Table
@@ -75,6 +132,8 @@ o	Borrow
 
 The waveform should agree with the truth table.
 
+<img width="871" height="161" alt="Screenshot 2026-11-19 150020" src="https://github.com/user-attachments/assets/bb508cbf-0b2f-4dcc-a511-581abdf12db9" />
+
 ### Expected Result
 
 The Half Adder and Half Subtractor were realized using Verilog HDL:
@@ -85,7 +144,8 @@ The Half Adder and Half Subtractor were realized using Verilog HDL:
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
 
 ### Output
-<img width="1920" height="1080" alt="Screenshot (15)" src="https://github.com/user-attachments/assets/ccf9ec94-73ec-4bc5-8ee3-c87fead47e36" />
+<img width="1920" height="1080" alt="Screenshot (16)" src="https://github.com/user-attachments/assets/e314b75f-316e-452f-a907-d9be3a213cd0" />
+
 
 
 ### Viva-Voce Questions
